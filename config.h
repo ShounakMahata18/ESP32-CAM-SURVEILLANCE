@@ -32,4 +32,23 @@
 #define FRAME_SIZE   FRAMESIZE_VGA
 #define FB_COUNT     2
 
+// ---- Motion detection tuning ----
+// Detection runs on a downscaled grayscale grid (GRID_W x GRID_H cells)
+#define MD_GRID_W            32   // horizontal cells
+#define MD_GRID_H            24   // vertical cells
+#define MD_PIXEL_THRESHOLD   18   // per-cell brightness delta to count as "changed"
+#define MD_CELL_RATIO        0.04 // fraction of cells changed to flag a frame
+#define MD_CONFIRM_FRAMES    3    // consecutive flagged frames before triggering
+#define MD_COOLDOWN_MS       4000 // min gap between saved events
+#define MD_BG_ALPHA          0.05 // background model learning rate (0..1)
+
+// ---- SD card ----
+#define SD_MOUNT_RETRY 3
+#define CAPTURE_DIR    "/motion"
+
+// ---- NTP ----
+#define NTP_SERVER  "pool.ntp.org"
+#define GMT_OFFSET_SEC      19800   // IST = +5:30
+#define DAYLIGHT_OFFSET_SEC 0
+
 #endif

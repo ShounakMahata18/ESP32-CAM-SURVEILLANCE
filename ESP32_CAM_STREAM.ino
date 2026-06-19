@@ -2,6 +2,8 @@
 #include "camera_setup.h"
 #include "wifi_setup.h"
 #include "stream_server.h"
+#include "sd_storage.h"
+#include "metrics.h"
 
 void setup() {
     Serial.begin(115200);
@@ -22,7 +24,13 @@ void setup() {
         while (true) delay(1000);
     }
 
-    // Step 3: Start dual-core streaming server
+    // Step 3: Init SD card
+    if (!initSD()) Serial.println("WARN: SD unavailable - captures disabled");
+
+    // Step 4: start metrics
+    metricsInit();
+
+    // Step 5: Start dual-core streaming server
     startStreamServer();
 
     Serial.println("Setup complete. Open the IP in your browser.");
