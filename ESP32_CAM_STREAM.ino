@@ -1,42 +1,41 @@
+// =============================================================
+//  ESP32_CAM_STREAM.ino — Entry point.
+//  Boot order matters:
+//   1. settings  (load persisted config from NVS FIRST)
+//   2. camera    (uses saved resolution/quality)
+//   3. wifi+ntp
+//   4. SD        (for motion captures)
+//   5. metrics   (idle-counter tasks)
+//   6. server    (capture task + HTTP)
+// =============================================================
 #include "config.h"
+#include "settings.h"
 #include "camera_setup.h"
 #include "wifi_setup.h"
-#include "stream_server.h"
 #include "sd_storage.h"
 #include "metrics.h"
+#include "stream_server.h"
 
 void setup() {
     Serial.begin(115200);
     Serial.setDebugOutput(true);
     delay(1000);
+    Serial.println("\n=== ESP32-CAM Motion Stream ===");
 
-    Serial.println("\n=== ESP32-CAM Modular Stream ===");
+    settingsInit();                       // load persisted settings first
 
-    // Step 1: Camera
-    if (!initCamera()) {
-        Serial.println("FATAL: Camera failed. Halting.");
-        while (true) delay(1000);
-    }
+    if (!initCamera()) { Serial.println("FATAL: Camera"); while (1) delay(1000); }
+    if (!initWiFi())   { Serial.println("FATAL: WiFi");   while (1) delay(1000); }
 
-    // Step 2: WiFi
-    if (!initWiFi()) {
-        Serial.println("FATAL: WiFi failed. Halting.");
-        while (true) delay(1000);
-    }
+    if (!initSD()) Serial.println("WARN: SD unavailable — captures disabled");
 
-    // Step 3: Init SD card
-    if (!initSD()) Serial.println("WARN: SD unavailable - captures disabled");
-
-    // Step 4: start metrics
     metricsInit();
-
-    // Step 5: Start dual-core streaming server
     startStreamServer();
 
-    Serial.println("Setup complete. Open the IP in your browser.");
+    Serial.println("Setup complete.");
 }
 
 void loop() {
-    // Nothing here! All work happens in FreeRTOS tasks.
+    // All work runs in FreeRTOS tasks.
     delay(10000);
 }

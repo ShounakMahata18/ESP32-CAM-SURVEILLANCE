@@ -1,3 +1,6 @@
+// =============================================================
+//  motion_detect.h
+// =============================================================
 #ifndef MOTION_DETECT_H
 #define MOTION_DETECT_H
 
@@ -5,10 +8,9 @@
 #include "esp_camera.h"
 
 void motionInit();
-// Feed a JPEG frame; returns true when a confirmed motion event triggers.
-bool motionProcess(camera_fb_t *fb);
+bool motionProcess(camera_fb_t *fb);  // true => confirmed motion event
 void motionSetEnabled(bool en);
 bool motionEnabled();
-int  motionLastScore();   // % cells changed last frame (for UI/debug)
+int  motionLastScore();               // % cells changed (for HUD)
 
 #endif
